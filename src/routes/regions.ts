@@ -1,10 +1,6 @@
 import { Router } from "express";
 
-import {
-	listRegions,
-	listTrailsByRegionId,
-	showRegion,
-} from "../controllers/regionsController";
+import { listRegions, showRegion } from "../controllers/regionsController";
 
 const router = Router();
 

@@ -5,7 +5,6 @@ import { getTrailsByRegionId } from "../models/trailModel";
 
 export async function listRegions(_req: Request, res: Response) {
 	const regions = await getRegions();
-	console.log(regions);
 
 	res.render("index", { regions });
 }
@@ -15,9 +14,7 @@ export async function showRegion(
 	res: Response,
 ) {
 	const { slug } = req.params;
-	console.log("slug", slug);
 	const region = await getRegionBySlug(slug);
-	console.log("region", region);
 
 	if (!region) {
 		return res.status(404).render("404", {
@@ -27,7 +24,7 @@ export async function showRegion(
 	}
 	const trails = await getTrailsByRegionId(region.id);
 
-	console.log(region);
+	
 
 	res.render("region", {
 		region,
@@ -42,7 +39,6 @@ export async function listTrailsByRegionId(
 	const { regionId } = req.params;
 	const trails = await getTrailsByRegionId(Number(regionId));
 
-	console.log(trails);
 
 	res.render("trails", {
 		trails,

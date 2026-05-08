@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { connectDB, closeDB } from "./db/database";
 import regionsRoutes from "./routes/regions";
 import trailsRoutes from "./routes/trails";
+import { logger } from './middleware/logger';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +24,8 @@ app.use(express.static("public"));
 nunjucks.configure(viewsDir, { autoescape: true, express: app, noCache: true });
 app.set("view engine", "html");
 app.set("views", viewsDir);
+
+app.use(logger);
 
 app.get("/", (_req, res) => {
 	res.redirect("/regions");

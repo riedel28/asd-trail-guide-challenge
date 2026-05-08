@@ -5,7 +5,6 @@ import { formatDate } from '../util/formatDate';
 
 export async function listTrails(_req: Request, res: Response) {
 	const trails = await getTrails();
-	console.log(trails);
 
 	if (trails.length === 0) {
 		return res.status(404).send("No trails found");
@@ -20,7 +19,7 @@ export async function showTrailBySlug(
 ) {
 	const { slug } = req.params;
 	const trail = await getTrailBySlug(slug);
-  console.log("trail", trail);
+  
 
   if (!trail) {
     return res.status(404).render("404", {
@@ -28,8 +27,6 @@ export async function showTrailBySlug(
       message: "The trail you are looking for does not exist.",
     });
   }
-
-	console.log("showTrailBySlug", trail);
 
 	res.render("trail", {
 		trail,
