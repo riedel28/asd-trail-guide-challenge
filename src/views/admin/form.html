@@ -1,0 +1,91 @@
+{% extends "base.html" %} {% block content %}
+<a href="/admin" class="secondary">&larr; Back to admin</a>
+<h1>{% if trail %}Edit Trail{% else %}Create Trail{% endif %}</h1>
+<form
+  method="post"
+  action="{% if trail %}/admin/trails/{{ trail.id }}{% else %}/admin/trails{% endif %}"
+>
+  <label for="title">Title</label>
+  <input
+    type="text"
+    name="title"
+    id="title"
+    value="{{ trail.title if trail else '' }}"
+  />
+  <label for="region_id">Region</label>
+  <select name="region_id" id="region_id">
+    {% for region in regions %}
+    <option
+      value="{{ region.id }}"
+      {%
+      if
+      trail
+      and
+      trail.region_id == region.id
+      %}selected{%
+      endif
+      %}
+    >
+      {{ region.name }}
+    </option>
+    {% endfor %}
+  </select>
+  <label for="difficulty">Difficulty</label>
+  <select name="difficulty" id="difficulty">
+    <option
+      value="easy"
+      {%
+      if
+      trail
+      and
+      trail.difficulty == "easy"
+      %}selected{%
+      endif
+      %}
+    >
+      Easy
+    </option>
+    <option
+      value="moderate"
+      {%
+      if
+      trail
+      and
+      trail.difficulty == "moderate"
+      %}selected{%
+      endif
+      %}
+    >
+      Moderate
+    </option>
+    <option
+      value="hard"
+      {%
+      if
+      trail
+      and
+      trail.difficulty == "hard"
+      %}selected{%
+      endif
+      %}
+    >
+      Hard
+    </option>
+  </select>
+  <label for="distance_km">Distance</label>
+  <input
+    type="number"
+    name="distance_km"
+    id="distance_km"
+    step="any"
+    value="{{ trail.distance_km if trail else '' }}"
+  />
+  <label for="description">Description</label>
+  <textarea name="description" id="description">
+{{ trail.description | safe if trail else '' }}</textarea
+  >
+  <button type="submit" class="primary">
+    {% if trail %}Update Trail{% else %}Create Trail{% endif %}
+  </button>
+</form>
+{% endblock %}

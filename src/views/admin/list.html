@@ -1,0 +1,25 @@
+{% extends "base.html" %} {% block content %}
+<h1>Admin</h1>
+<a href="/admin/trails/new" role="button" class="primary">New Trail</a>
+<ul>
+  {% for trail in trails %}
+  <li>
+    <div class="grid">
+      <div>
+        <a href="/admin/trails/{{ trail.id }}">{{ trail.title }}</a>
+      </div>
+      <div>
+        <a href="/admin/trails/{{ trail.id }}/edit" class="outline contrast"
+          >Edit</a
+        >
+        
+          <a href="/admin/trails/{{ trail.id }}/delete" class="outline contrast">Delete</a>
+        
+        
+      </div>
+      <div></div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

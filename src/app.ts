@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { connectDB, closeDB } from "./db/database";
 import regionsRoutes from "./routes/regions";
 import trailsRoutes from "./routes/trails";
+import adminRoutes from "./routes/admin";
 import { logger } from './middleware/logger';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +33,7 @@ app.get("/", (_req, res) => {
 });
 app.use("/regions", regionsRoutes);
 app.use("/trails", trailsRoutes);
+app.use("/admin", adminRoutes);
 
 app.listen(port, () => {
 	console.log(`Server running at http://localhost:${port}`);
