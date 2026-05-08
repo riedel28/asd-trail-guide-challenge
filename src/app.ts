@@ -1,0 +1,43 @@
+import express from "express";
+import nunjucks from "nunjucks";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { connectDB, closeDB } from "./db/database";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const viewsDir = path.resolve(__dirname, "views");
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+await connectDB();
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static("public"));
+
+nunjucks.configure(viewsDir, { autoescape: true, express: app, noCache: true });
+app.set("view engine", "html");
+app.set("views", viewsDir);
+
+app.get("/", (_req, res) => {
+	res.render("index.html");
+});
+
+app.listen(port, () => {
+	console.log(`Server running at http://localhost:${port}`);
+});
+
+process.on("SIGINT", async () => {
+	console.log("SIGINT received. Closing database connection...");
+	await closeDB();
+	process.exit(0);
+});
+
+process.on("SIGTERM", async () => {
+	console.log("SIGTERM received. Closing database connection...");
+	await closeDB();
+	process.exit(0);
+});
