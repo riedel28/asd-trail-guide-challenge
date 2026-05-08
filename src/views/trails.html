@@ -1,0 +1,12 @@
+{% extends "base.html" %} 
+{% block content %}
+<ul>
+  {% for trail in trails %}
+  <li>
+    <a href="/trails/{{ trail.slug }}">{{ trail.title }} in {{ trail.region_name }}</a>
+  </li>
+  {% else %}
+  <li>No trails</li>
+  {% endfor %}
+</ul>
+{% endblock %}

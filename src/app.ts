@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { connectDB, closeDB } from "./db/database";
+import regionsRoutes from "./routes/regions";
+import trailsRoutes from "./routes/trails";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,8 +25,10 @@ app.set("view engine", "html");
 app.set("views", viewsDir);
 
 app.get("/", (_req, res) => {
-	res.render("index.html");
+	res.redirect("/regions");
 });
+app.use("/regions", regionsRoutes);
+app.use("/trails", trailsRoutes);
 
 app.listen(port, () => {
 	console.log(`Server running at http://localhost:${port}`);

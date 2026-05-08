@@ -1,0 +1,10 @@
+{% macro trailCard(trail) %}
+<article>
+  <hgroup>
+    <h3>{{ trail.title }}</h3>
+    <p>{{ trail.difficulty | capitalize }} - {{ trail.distance_km }} km</p>
+  </hgroup>
+
+  <a href="/trails/{{ trail.slug }}" class="secondary"> View trail </a>
+</article>
+{% endmacro %}

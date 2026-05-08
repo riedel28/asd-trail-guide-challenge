@@ -10,7 +10,15 @@
     <title>Trail Guide</title>
   </head>
   <body>
-    <header>{% block header %} {% endblock %}</header>
+    <header class="container">
+      <nav>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/regions">Regions</a></li>
+          <li><a href="/trails">Trails</a></li>
+        </ul>
+      </nav>
+    </header>
     <main class="container">{% block content %} {% endblock %}</main>
   </body>
 </html>

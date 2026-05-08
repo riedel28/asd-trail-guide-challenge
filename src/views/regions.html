@@ -1,0 +1,12 @@
+{% extends "base.html" %} 
+{% block content %}
+<ul>
+  {% for region in regions %}
+  <li>
+    <a href="/regions/{{region.slug}}"> {{ region.name }} </a>
+  </li>
+  {% else %}
+  <li>No regions</li>
+  {% endfor %}
+</ul>
+{% endblock %}

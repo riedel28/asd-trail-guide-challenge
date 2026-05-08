@@ -1,0 +1,26 @@
+{% extends "base.html" %} {% block content %}
+
+<a href="/regions/{{ trail.region_slug }}" class="secondary">&larr; Back to region</a>
+
+<article>
+  <header>
+    <hgroup>
+      <h1>{{ trail.title }}</h1>
+      <p>{% if trail.description %} {{ trail.description | safe }} {% endif %}</p>
+    </hgroup>
+  </header>
+
+  <div role="group">
+    
+      <span><strong>Distance:</strong> {{ trail.distance_km }} km</span>
+      <span><strong>Difficulty:</strong> <mark>{{ trail.difficulty }}</mark></span>
+      <span><strong>Created:</strong> {{ date }}</span>
+  </div>
+
+  {% if trail.image_url %}
+  <figure>
+    <img src="{{ trail.image_url }}" alt="{{ trail.title }}" />
+  </figure>
+  {% endif %}
+</article>
+{% endblock %}

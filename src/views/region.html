@@ -1,0 +1,21 @@
+{% extends "base.html" %} {% from "macros/trailCard.html" import trailCard %} {%
+block content %}
+<a href="/regions" class="secondary">&larr; Back to all regions</a>
+<article>
+  <header>
+    <hgroup>
+      <section>
+        <h1>{{ region.name }}</h1>
+        <mark>{{ region.country }}</mark>
+      </section>
+    </hgroup>
+    {% if region.description %}
+    <p>{{ region.description }}</p>
+    {% endif %}
+  </header>
+
+  {% for trail in trails %} {{ trailCard(trail) }} {% else %}
+  <p><em>No trails in this region yet.</em></p>
+  {% endfor %}
+</article>
+{% endblock %}

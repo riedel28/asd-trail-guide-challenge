@@ -15,6 +15,14 @@ export async function connectDB(): Promise<Database> {
 	return db;
 }
 
+export function getDB(): Database {
+	if (!db) {
+		throw new Error("Database not connected.");
+	}
+
+	return db;
+}
+
 export async function closeDB(): Promise<void> {
 	if (db) {
 		await db?.close();
