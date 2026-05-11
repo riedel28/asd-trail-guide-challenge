@@ -4,11 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { connectDB, closeDB } from "./db/database";
-import regionsRoutes from "./routes/regions";
-import trailsRoutes from "./routes/trails";
 import adminRoutes from "./routes/admin";
-import { logger } from './middleware/logger';
-import apiRoutes from './routes/apiRoutes';
+import { logger } from "./middleware/logger";
+import apiRoutes from "./routes/apiRoutes";
+import websiteRoutes from "./routes/websiteRoutes";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,13 +28,9 @@ app.set("views", viewsDir);
 
 app.use(logger);
 
-app.get("/", (_req, res) => {
-	res.redirect("/regions");
-});
-app.use("/regions", regionsRoutes);
-app.use("/trails", trailsRoutes);
+app.use("/", websiteRoutes);
 app.use("/admin", adminRoutes);
-app.use('/api', apiRoutes)
+app.use("/api", apiRoutes);
 
 app.listen(port, () => {
 	console.log(`Server running at http://localhost:${port}`);
