@@ -2,133 +2,146 @@ import { getDB } from "../db/database";
 import { slugify } from "../util/slugify";
 
 export interface Trail {
-  id: number;
-  region_id: number;
-  title: string;
-  slug: string;
-  difficulty: "easy" | "moderate" | "hard";
-  distance_km: number;
-  description?: string;
-  image_url?: string;
-  created_at: number;
-  region_name?: string;
-  region_slug?: string;
+	id: number;
+	region_id: number;
+	title: string;
+	slug: string;
+	difficulty: "easy" | "moderate" | "hard";
+	distance_km: number;
+	description?: string;
+	image_url?: string;
+	created_at: number;
+	region_name?: string;
+	region_slug?: string;
 }
+
+export type GetTrailsPayload = {
+	slug?: string;
+	difficulty?: Trail["difficulty"];
+};
 export type AddTrailPayload = Omit<Trail, "id" | "slug" | "created_at">;
 export type UpdateTrailPayload = Partial<Trail>;
 
-export async function getTrails(): Promise<Trail[]> {
-  const db = getDB();
+export async function getTrails({
+	slug,
+	difficulty,
+}: GetTrailsPayload = {}): Promise<Trail[]> {
+	const db = getDB();
+	const conditions: string[] = [];
+	const params: string[] = [];
 
-  const trails = await db.all<Trail[]>(`
-      SELECT t.id, t.region_id, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at, r.name AS region_name, r.slug AS region_slug
+	const query = `
+      SELECT t.id, t.region_id, r.name AS region_name, r.slug AS region_slug, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at
       FROM trails t
       JOIN regions r ON t.region_id = r.id
-    `);
+    `;
 
-  return trails;
+	if (slug) {
+		conditions.push(`t.slug = ?`);
+		params.push(slug);
+	}
+
+	if (difficulty) {
+		conditions.push(`t.difficulty = ?`);
+		params.push(difficulty);
+	}
+
+	const where =
+		conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+	return db.all<Trail[]>(query + where, params);
 }
 
 export async function getTrailBySlug(slug: string): Promise<Trail | null> {
-  const db = getDB();
+	const db = getDB();
 
-  const trail = await db.get<Trail>(
-    `
+	const trail = await db.get<Trail>(
+		`
       SELECT t.id, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at, r.slug AS region_slug FROM trails t
       JOIN regions r ON t.region_id = r.id
       WHERE t.slug = ?
     `,
-    [slug],
-  );
+		[slug],
+	);
 
-  return trail ?? null;
+	return trail ?? null;
 }
 
 export async function getTrailsByRegionId(regionId: number): Promise<Trail[]> {
-  const db = getDB();
+	const db = getDB();
 
-  const trails = await db.all<Trail[]>(
-    `
-      SELECT t.id, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at, r.slug AS region_slug FROM trails t
+	const trails = await db.all<Trail[]>(
+		`
+      SELECT t.id, t.title, t.slug, r.slug AS region_slug, r.name as region_name, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at FROM trails t
       JOIN regions r ON t.region_id = r.id
       WHERE t.region_id = ?
     `,
-    [regionId],
-  );
+		[regionId],
+	);
 
-  return trails;
+	return trails;
 }
 
 export async function addTrail(
-  trail: Omit<Trail, "id" | "slug" | "created_at">,
+	trail: Omit<Trail, "id" | "slug" | "created_at">,
 ): Promise<number> {
-  const db = getDB();
+	const db = getDB();
 
-  const result = await db.run(
-    `
+	const result = await db.run(
+		`
       INSERT INTO trails 
       (region_id, title, slug, difficulty, distance_km, description, image_url, created_at)
       VALUES ($region_id, $title, $slug, $difficulty, $distance_km, $description, $image_url, $created_at)
     `,
-    {
-      $region_id: trail.region_id,
-      $title: trail.title,
-      $slug: slugify(trail.title),
-      $difficulty: trail.difficulty,
-      $distance_km: trail.distance_km,
-      $description: trail.description,
-      $image_url: trail.image_url,
-      $created_at: Date.now(),
-    },
-  );
+		{
+			$region_id: trail.region_id,
+			$title: trail.title,
+			$slug: slugify(trail.title),
+			$difficulty: trail.difficulty,
+			$distance_km: trail.distance_km,
+			$description: trail.description,
+			$image_url: trail.image_url,
+			$created_at: Date.now(),
+		},
+	);
 
-  return result.lastID!;
+	return result.lastID!;
 }
 
 export async function getTrailById(id: number): Promise<Trail | null> {
-  const db = getDB();
-  const trail = await db.get<Trail>(
-    `SELECT t.id, t.region_id, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at, r.name AS region_name, r.slug AS region_slug FROM trails t
+	const db = getDB();
+	const trail = await db.get<Trail>(
+		`SELECT t.id, t.region_id, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at, r.name AS region_name, r.slug AS region_slug FROM trails t
     JOIN regions r ON t.region_id = r.id
     WHERE t.id = ?
     `,
-    [id],
-  );
+		[id],
+	);
 
-  return trail ?? null;
+	return trail ?? null;
 }
 
 export async function updateTrail(
-  id: number,
-  updates: UpdateTrailPayload,
+	id: number,
+	updates: UpdateTrailPayload,
 ): Promise<Trail | null> {
-  const db = getDB();
-  const updatedTrail = await db.get<Trail>(
-    `UPDATE trails 
-     SET region_id = $region_id, 
-     title = $title, 
-     difficulty = $difficulty, 
-     distance_km = $distance_km, 
-     description = $description, 
-     image_url = $image_url
-     WHERE id = $id
-     RETURNING *
-     `,
-    {
-      $id: id,
-      $region_id: updates.region_id,
-      $title: updates.title,
-      $difficulty: updates.difficulty,
-      $distance_km: updates.distance_km,
-      $description: updates.description,
-      $image_url: updates.image_url,
-    },
-  );
+	const db = getDB();
 
-  return updatedTrail ?? null;
+	const keys = Object.keys(updates);
+	const setClause = keys.map((key) => `${key} = ?`).join(", ");
+	const values = [...Object.values(updates), id];
+
+	const query = `UPDATE trails SET ${setClause} WHERE id = ? RETURNING * `;
+
+	const updatedTrail = await db.get<Trail>(query, values);
+
+	return updatedTrail ?? null;
 }
 
-export async function deleteTrail(id: number): Promise<void> {
-  const db = getDB();
-  await db.run(`DELETE FROM trails WHERE id = ?`, [id]);
+export async function deleteTrail(id: number): Promise<number> {
+	const db = getDB();
+	const result = await db.run(`DELETE FROM trails WHERE id = ? RETURNING id`, [
+		id,
+	]);
+	return result.lastID!;
 }

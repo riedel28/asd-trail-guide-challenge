@@ -8,6 +8,7 @@ import regionsRoutes from "./routes/regions";
 import trailsRoutes from "./routes/trails";
 import adminRoutes from "./routes/admin";
 import { logger } from './middleware/logger';
+import apiRoutes from './routes/apiRoutes';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +35,7 @@ app.get("/", (_req, res) => {
 app.use("/regions", regionsRoutes);
 app.use("/trails", trailsRoutes);
 app.use("/admin", adminRoutes);
+app.use('/api', apiRoutes)
 
 app.listen(port, () => {
 	console.log(`Server running at http://localhost:${port}`);
