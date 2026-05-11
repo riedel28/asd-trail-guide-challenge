@@ -84,14 +84,15 @@ export async function getTrailsByRegionId(regionId: number): Promise<Trail[]> {
 
 export async function addTrail(
 	trail: Omit<Trail, "id" | "slug" | "created_at">,
-): Promise<number> {
+): Promise<Trail | null> {
 	const db = getDB();
 
-	const result = await db.run(
+	const result = await db.get<Trail>(
 		`
       INSERT INTO trails 
       (region_id, title, slug, difficulty, distance_km, description, image_url, created_at)
       VALUES ($region_id, $title, $slug, $difficulty, $distance_km, $description, $image_url, $created_at)
+			RETURNING *
     `,
 		{
 			$region_id: trail.region_id,
@@ -105,7 +106,7 @@ export async function addTrail(
 		},
 	);
 
-	return result.lastID!;
+	return result ?? null;
 }
 
 export async function getTrailById(id: number): Promise<Trail | null> {
@@ -143,5 +144,8 @@ export async function deleteTrail(id: number): Promise<number> {
 	const result = await db.run(`DELETE FROM trails WHERE id = ? RETURNING id`, [
 		id,
 	]);
-	return result.lastID!;
+	if (result.lastID == null) {
+		throw new Error("Failed to delete trail id");
+	}
+	return result.lastID;
 }

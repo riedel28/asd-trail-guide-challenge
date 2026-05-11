@@ -54,9 +54,15 @@ export async function getApiTrailBySlug(
 
 export async function createApiTrail(req: Request, res: Response) {
 	try {
-		const newTrailId = await addTrail(req.body);
+		const newTrail = await addTrail(req.body);
 
-		return res.status(201).json(newTrailId);
+		if (!newTrail) {
+			return res.status(400).json({
+				error: "Failed to create a new trail",
+			});
+		}
+
+		return res.status(201).json(newTrail);
 	} catch (error) {
 		console.error(`Create trail error: ${error}`);
 		return res.status(500).json({
@@ -65,10 +71,7 @@ export async function createApiTrail(req: Request, res: Response) {
 	}
 }
 
-export async function updateApiTrail(
-	req: Request<{ id: number }>,
-	res: Response,
-) {
+export async function updateApiTrail(req: Request, res: Response) {
 	try {
 		const { id } = req.params;
 		const updates = req.body;
