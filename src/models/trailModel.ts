@@ -112,7 +112,7 @@ export async function addTrail(
 			$distance_km: trail.distance_km,
 			$description: trail.description,
 			$image_url: trail.image_url,
-			$created_at: Date.now(),
+			$created_at: Date.now() / 1000,
 		},
 	);
 
