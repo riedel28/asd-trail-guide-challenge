@@ -54,6 +54,27 @@ export async function getApiTrailBySlug(
 
 export async function createApiTrail(req: Request, res: Response) {
 	try {
+		const { difficulty, region_id, distance_km } = req.body;
+
+		if (!region_id) {
+			return res.status(400).json({
+				error: "Region ID is required",
+			});
+		}
+
+		if (!distance_km) {
+			return res.status(400).json({
+				error: "Distance is required",
+			});
+		}
+
+		if (!["easy", "moderate", "hard"].includes(difficulty)) {
+			return res.status(400).json({
+				error:
+					"Invalid difficulty value. Must be 'easy', 'moderate', or 'hard'.",
+			});
+		}
+
 		const newTrail = await addTrail(req.body);
 
 		if (!newTrail) {
@@ -75,6 +96,13 @@ export async function updateApiTrail(req: Request, res: Response) {
 	try {
 		const { id } = req.params;
 		const updates = req.body;
+
+		if (!["easy", "moderate", "hard"].includes(updates.difficulty)) {
+			return res.status(400).json({
+				error:
+					"Invalid difficulty value. Must be 'easy', 'moderate', or 'hard'.",
+			});
+		}
 		const updatedTrail = await updateTrail(Number(id), updates);
 
 		if (!updatedTrail) {
