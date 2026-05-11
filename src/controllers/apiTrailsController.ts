@@ -14,13 +14,13 @@ export async function getApiTrails(
 		unknown,
 		unknown,
 		unknown,
-		{ slug: Trail["slug"]; difficulty: Trail["difficulty"] }
+		{ slug: Trail["slug"]; difficulty: Trail["difficulty"]; q: string }
 	>,
 	res: Response,
 ) {
 	try {
-		const { slug, difficulty } = req.query;
-		const trails = await getTrails({ slug, difficulty });
+		const { slug, difficulty, q } = req.query;
+		const trails = await getTrails({ slug, difficulty, q });
 
 		return res.status(200).json(trails);
 	} catch (error) {

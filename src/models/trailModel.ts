@@ -18,6 +18,7 @@ export interface Trail {
 export type GetTrailsPayload = {
 	slug?: string;
 	difficulty?: Trail["difficulty"];
+	q?: string;
 };
 export type AddTrailPayload = Omit<Trail, "id" | "slug" | "created_at">;
 export type UpdateTrailPayload = Partial<Trail>;
@@ -25,15 +26,17 @@ export type UpdateTrailPayload = Partial<Trail>;
 export async function getTrails({
 	slug,
 	difficulty,
+	q,
 }: GetTrailsPayload = {}): Promise<Trail[]> {
 	const db = getDB();
 	const conditions: string[] = [];
-	const params: string[] = [];
+	const params: (string | number)[] = [];
 
 	const query = `
       SELECT t.id, t.region_id, r.name AS region_name, r.slug AS region_slug, t.title, t.slug, t.difficulty, t.distance_km, t.description, t.image_url, t.created_at
       FROM trails t
       JOIN regions r ON t.region_id = r.id
+
     `;
 
 	if (slug) {
@@ -46,8 +49,15 @@ export async function getTrails({
 		params.push(difficulty);
 	}
 
+	if (q) {
+		conditions.push(`t.title LIKE ?`);
+		params.push(`%${q}%`);
+	}
+
 	const where =
 		conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+	console.log(query + where, params);
 
 	return db.all<Trail[]>(query + where, params);
 }
